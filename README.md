@@ -3,7 +3,8 @@
 A production-minded **Mini RAG** web application built with **Next.js (App Router, TypeScript)** and **Tailwind CSS**, featuring a cloud-hosted **Qdrant** vector database, structure-aware token chunking, **Maximal Marginal Relevance (MMR)** retrieval, **Cohere / Jina** reranking, grounded LLM answering (**Groq / Gemini / OpenAI**) with clickable inline citations, telemetry (per-stage latency & token/cost estimates), and a **5 Q/A gold-set evaluation suite**.
 
 > **Live Demo URL:** `<ADD_YOUR_VERCEL_URL_AFTER_DEPLOY>`  
-> **GitHub Repo:** `<ADD_YOUR_PUBLIC_GITHUB_REPO_URL>`  
+> **GitHub Repo:** https://github.com/himanshu-787/mini-rag-predusk  
+> **Author:** Himanshu Yadav (`himanshudvp6s@gmail.com`)  
 > **Resume / CV:** `<ADD_YOUR_PUBLIC_RESUME_URL>`
 
 ---
