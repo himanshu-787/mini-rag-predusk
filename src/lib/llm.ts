@@ -14,14 +14,14 @@ export function getActiveLlmProvider(): {
   if (process.env.GROQ_API_KEY) {
     return {
       name: "Groq Cloud",
-      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+      model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
       mode: "api",
     };
   }
   if (process.env.GEMINI_API_KEY) {
     return {
       name: "Google Gemini",
-      model: process.env.GEMINI_LLM_MODEL || "gemini-2.0-flash",
+      model: process.env.GEMINI_LLM_MODEL || "gemini-2.5-flash",
       mode: "api",
     };
   }
@@ -103,7 +103,7 @@ export async function generateGroundedAnswer(
 
   // 1. Groq Cloud (OpenAI-compatible fast inference)
   if (process.env.GROQ_API_KEY) {
-    const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
     try {
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -145,7 +145,7 @@ export async function generateGroundedAnswer(
 
   // 2. Google Gemini
   if (process.env.GEMINI_API_KEY) {
-    const model = process.env.GEMINI_LLM_MODEL || "gemini-2.0-flash";
+    const model = process.env.GEMINI_LLM_MODEL || "gemini-2.5-flash";
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
         process.env.GEMINI_API_KEY
@@ -229,6 +229,30 @@ export async function generateGroundedAnswer(
   return extractiveFallbackAnswer(query, chunks, estimatedPromptTokens);
 }
 
+function normalizeCitations(text: string): string {
+  return (
+    text
+      // Convert fullwidth/CJK lenticular brackets e.g. 【1】 or 【1, 2】 to ASCII [1] / [1][2]
+      .replace(/【([\d,\s]+)】/g, (_, inner: string) =>
+        inner
+          .split(",")
+          .map((n) => n.trim())
+          .filter((n) => /^\d+$/.test(n))
+          .map((n) => `[${n}]`)
+          .join("")
+      )
+      // Convert grouped citations like [1, 2] to [1][2]
+      .replace(/\[(\d+(?:\s*,\s*\d+)+)\]/g, (_, inner: string) =>
+        inner
+          .split(",")
+          .map((n) => n.trim())
+          .filter((n) => /^\d+$/.test(n))
+          .map((n) => `[${n}]`)
+          .join("")
+      )
+  );
+}
+
 function finalizeLlmResponse(
   rawAnswer: string,
   chunkCount: number,
@@ -239,7 +263,7 @@ function finalizeLlmResponse(
   const isNoAnswer = rawAnswer.toUpperCase().startsWith("NO_ANSWER:");
   const cleanAnswer = isNoAnswer
     ? rawAnswer.replace(/^NO_ANSWER:\s*/i, "").trim() || NO_ANSWER_PHRASE
-    : rawAnswer;
+    : normalizeCitations(rawAnswer);
 
   const usedIndices = isNoAnswer ? [] : extractCitationIndices(cleanAnswer, chunkCount);
 

@@ -17,6 +17,9 @@ export interface CostRate {
 }
 
 const MODEL_RATES: Record<string, CostRate> = {
+  "openai/gpt-oss-120b": { inputPer1M: 0.15, outputPer1M: 0.6 },
+  "openai/gpt-oss-20b": { inputPer1M: 0.08, outputPer1M: 0.3 },
+  "qwen/qwen3.8-27b": { inputPer1M: 0.15, outputPer1M: 0.6 },
   "llama-3.3-70b-versatile": { inputPer1M: 0.59, outputPer1M: 0.79 },
   "gemini-2.0-flash": { inputPer1M: 0.1, outputPer1M: 0.4 },
   "gemini-2.5-flash": { inputPer1M: 0.15, outputPer1M: 0.6 },
