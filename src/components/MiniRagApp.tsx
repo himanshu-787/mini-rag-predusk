@@ -359,7 +359,9 @@ export default function MiniRagApp() {
               }`}
             >
               <Database className="h-3 w-3" />
-              {health?.providers.vectorDb.mode === "cloud" ? "Qdrant Cloud" : "Local Store"}
+              {health?.providers.vectorDb.mode === "cloud"
+                ? health.providers.vectorDb.name
+                : "Local Store"}
             </span>
             <span className="rounded-full bg-zinc-900 px-2.5 py-1 text-zinc-400 ring-1 ring-zinc-800">
               {documents.length} docs · {totalChunks} chunks
@@ -839,7 +841,10 @@ export default function MiniRagApp() {
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                         <span className="rounded bg-zinc-800 px-2 py-0.5 text-zinc-300">
-                          DB: {result.providers.vectorDb.mode === "cloud" ? "Qdrant Cloud" : "Local Fallback"}
+                          DB:{" "}
+                          {result.providers.vectorDb.mode === "cloud"
+                            ? result.providers.vectorDb.name
+                            : "Local Fallback"}
                         </span>
                         <span className="rounded bg-zinc-800 px-2 py-0.5 text-zinc-300">
                           Rerank: {result.providers.reranker.model}

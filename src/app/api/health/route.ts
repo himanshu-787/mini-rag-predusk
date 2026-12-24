@@ -38,6 +38,7 @@ export async function GET() {
       minRelevanceScore: Number(process.env.DEFAULT_MIN_RELEVANCE_SCORE || 0.22),
     },
     envConfigured: {
+      PINECONE_API_KEY: Boolean(process.env.PINECONE_API_KEY),
       QDRANT_URL: Boolean(process.env.QDRANT_URL),
       QDRANT_API_KEY: Boolean(process.env.QDRANT_API_KEY),
       GEMINI_API_KEY: Boolean(process.env.GEMINI_API_KEY),

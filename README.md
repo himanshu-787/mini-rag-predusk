@@ -42,12 +42,12 @@ A production-minded **Mini RAG** web application built with **Next.js (App Route
 
 | Parameter | Value |
 | --- | --- |
-| **Provider** | **Qdrant Cloud** (REST API; automatic in-memory fallback if `QDRANT_URL` is unset) |
-| **Collection Name** | `predusk_mini_rag` (configurable via `QDRANT_COLLECTION`) |
+| **Provider** | **Pinecone Serverless** (`AWS us-east-1`; **Qdrant Cloud** also supported via `QDRANT_URL`, plus automatic in-memory fallback if neither is set) |
+| **Index / Collection Name** | `predusk-mini-rag` (Pinecone) / `predusk_mini_rag` (Qdrant) |
 | **Dimensionality** | `768` (configurable via `EMBEDDING_DIMENSIONS`) |
-| **Distance Metric** | `Cosine` |
-| **Payload Indexes** | `docId` (keyword), `source` (keyword) |
-| **Upsert Strategy** | Idempotent deterministic UUIDv5 (`SHA-256(docId:position:contentHash)`), batched at **64 points/request** with `wait=true` for immediate read-after-write consistency. |
+| **Distance Metric** | `cosine` |
+| **Metadata Indexes / Filters** | `docId`, `source` |
+| **Upsert Strategy** | Idempotent deterministic UUIDv5 (`SHA-256(docId:position:contentHash)`), batched at **50 vectors/req** (Pinecone) / **64 pts/req** (Qdrant). |
 
 ### Stored Chunk Metadata Schema
 Every chunk stores rich citation metadata inside its Qdrant payload:
@@ -75,10 +75,10 @@ Every chunk stores rich citation metadata inside its Qdrant payload:
 | Stage | Primary Provider / Method | Default Parameters | Graceful Fallback (No API Key) |
 | --- | --- | --- | --- |
 | **Chunking** | Structure-aware token chunker (`src/lib/chunker.ts`) | `900` tokens size, `120` tokens overlap (**13.3%**), respects headings/paragraphs/sentences | — |
-| **Embeddings** | **Google Gemini** (`text-embedding-004`, 768d) or OpenAI (`text-embedding-3-small`, 768d) | Normalized L2 vectors, `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types | Deterministic 768-dim signed feature-hashing (`local-hash-768`) |
-| **Retriever** | Qdrant Cosine Search + **MMR** (`src/lib/mmr.ts`) | `fetch_k = 20`, `top_k = 10`, `lambda = 0.7` (70% relevance / 30% diversity) | In-memory cosine scan + same exact MMR algorithm |
+| **Embeddings** | **Google Gemini** (`gemini-embedding-001`, 768d) or OpenAI (`text-embedding-3-small`, 768d) | Normalized L2 vectors, `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types | Deterministic 768-dim signed feature-hashing (`local-hash-768`) |
+| **Retriever** | Pinecone/Qdrant Cosine Search + **MMR** (`src/lib/mmr.ts`) | `fetch_k = 20`, `top_k = 10`, `lambda = 0.7` (70% relevance / 30% diversity) | In-memory cosine scan + same exact MMR algorithm |
 | **Reranker** | **Cohere Rerank** (`rerank-v3.5`) or **Jina Reranker** (`jina-reranker-v2-base-multilingual`) | `rerank_top_n = 5`, surfaces `retrievalScore`, `rerankScore`, and `rankDelta` | Built-in **Hybrid BM25 + Coverage + Vector** reranker |
-| **LLM Answering** | **Groq Cloud** (`llama-3.3-70b-versatile`) → Gemini (`gemini-2.0-flash`) → OpenAI (`gpt-4o-mini`) | `temperature = 0.1`, strict grounded system prompt, inline `[1]`, `[2]` citations, `minRelevanceScore = 0.22` | Extractive grounded sentence synthesizer with citations |
+| **LLM Answering** | **Groq Cloud** (`openai/gpt-oss-120b`) → Gemini (`gemini-2.5-flash`) → OpenAI (`gpt-4o-mini`) | `temperature = 0.1`, strict grounded system prompt, inline `[1]`, `[2]` citations, `minRelevanceScore = 0.22` | Extractive grounded sentence synthesizer with citations |
 
 ---
 
